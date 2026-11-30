@@ -1,0 +1,1043 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>WARI BUS | Transporte Escolar</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f1f5fb;
+    color: #19324d;
+}
+
+/* ENCABEZADO */
+
+header {
+    background: #0755a5;
+    color: white;
+    padding: 20px 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: bold;
+}
+
+.logo span {
+    color: #ffd447;
+}
+
+header p {
+    font-size: 14px;
+}
+
+/* ESTRUCTURA */
+
+.layout {
+    display: flex;
+    min-height: calc(100vh - 75px);
+}
+
+.sidebar {
+    width: 235px;
+    background: white;
+    padding: 20px 12px;
+    box-shadow: 2px 0 8px #00000010;
+    flex-shrink: 0;
+}
+
+.sidebar h3 {
+    color: #8293a5;
+    font-size: 12px;
+    margin: 12px;
+}
+
+.sidebar button {
+    display: block;
+    width: 100%;
+    border: none;
+    background: transparent;
+    padding: 14px;
+    text-align: left;
+    border-radius: 9px;
+    margin-bottom: 5px;
+    cursor: pointer;
+    color: #28435e;
+    font-size: 14px;
+}
+
+.sidebar button:hover,
+.sidebar button.active {
+    background: #e6f1ff;
+    color: #0755a5;
+    font-weight: bold;
+}
+
+main {
+    flex: 1;
+    padding: 25px;
+    min-width: 0;
+}
+
+.welcome {
+    margin-bottom: 22px;
+}
+
+.welcome h1 {
+    font-size: 27px;
+    margin-bottom: 8px;
+}
+
+.welcome p {
+    color: #71849a;
+}
+
+/* TARJETAS */
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 13px;
+    box-shadow: 0 3px 12px #00000008;
+}
+
+.card small {
+    color: #8293a5;
+}
+
+.card h2 {
+    color: #0755a5;
+    margin-top: 10px;
+    font-size: 22px;
+}
+
+.content-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 18px;
+}
+
+/* PANELES */
+
+.panel {
+    background: white;
+    border-radius: 13px;
+    padding: 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 3px 12px #00000008;
+}
+
+.panel h2 {
+    font-size: 18px;
+    margin-bottom: 15px;
+}
+
+.info {
+    padding: 12px 0;
+    border-bottom: 1px solid #edf0f4;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.info strong {
+    color: #0755a5;
+}
+
+.tag {
+    display: inline-block;
+    background: #e5f7e9;
+    color: #228044;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.notice {
+    background: #fff5d5;
+    color: #805b00;
+    padding: 12px;
+    border-radius: 8px;
+    margin-top: 12px;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* MAPA */
+
+.map {
+    width: 100%;
+    height: 420px;
+    border-radius: 10px;
+    z-index: 1;
+}
+
+.map-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+/* FORMULARIOS */
+
+form {
+    display: grid;
+    gap: 12px;
+}
+
+label {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d6e0ea;
+    border-radius: 8px;
+    outline: none;
+}
+
+input:focus, select:focus {
+    border-color: #0755a5;
+}
+
+.action {
+    background: #0755a5;
+    color: white;
+    padding: 12px 17px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.action:hover {
+    background: #063e7b;
+}
+
+/* HORARIOS */
+
+.horario {
+    background: #eff6ff;
+    border-left: 4px solid #1685c5;
+    padding: 15px;
+    border-radius: 7px;
+    margin-bottom: 12px;
+}
+
+.horario strong {
+    color: #0755a5;
+}
+
+/* VENTANAS */
+
+.section {
+    display: none;
+}
+
+.section.active {
+    display: block;
+}
+
+footer {
+    text-align: center;
+    padding: 22px;
+    background: #0755a5;
+    color: white;
+    font-size: 13px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 850px) {
+    .layout {
+        display: block;
+    }
+
+    .sidebar {
+        width: 100%;
+        display: flex;
+        overflow-x: auto;
+        padding: 10px;
+    }
+
+    .sidebar h3 {
+        display: none;
+    }
+
+    .sidebar button {
+        min-width: max-content;
+        width: auto;
+    }
+
+    .content-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .cards {
+        grid-template-columns: 1fr;
+    }
+
+    main {
+        padding: 15px;
+    }
+
+    .map {
+        height: 350px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ENCABEZADO -->
+
+<header>
+    <div class="logo">🚌 WARI <span>BUS</span></div>
+    <p>Transporte escolar inteligente | Junín - Perú</p>
+</header>
+
+<div class="layout">
+
+<!-- MENÚ LATERAL -->
+
+<nav class="sidebar">
+
+    <h3>MENÚ PRINCIPAL</h3>
+
+    <button class="active" onclick="showSection('inicio',this)">
+        🏠 Inicio
+    </button>
+
+    <button onclick="showSection('mapa',this)">
+        📍 Mapa y recorrido
+    </button>
+
+    <button onclick="showSection('conductor',this)">
+        👨‍✈️ Conductor
+    </button>
+
+    <button onclick="showSection('vehiculo',this)">
+        🚌 Estado del bus
+    </button>
+
+    <button onclick="showSection('horarios',this)">
+        🕒 Paraderos y horarios
+    </button>
+
+    <button onclick="showSection('registro',this)">
+        📝 Registro
+    </button>
+
+    <button onclick="showSection('ayuda',this)">
+        ℹ️ Información
+    </button>
+
+</nav>
+
+<!-- CONTENIDO -->
+
+<main>
+
+<!-- INICIO -->
+
+<section id="inicio" class="section active">
+
+    <div class="welcome">
+        <h1>¡Bienvenido a WARI BUS!</h1>
+        <p>Tu transporte escolar, más organizado y seguro.</p>
+        <p>Consulta tu paradero y prepárate para llegar puntual al colegio.</p>
+    </div>
+
+    <div class="cards">
+
+        <div class="card">
+            <small>Estado del servicio</small>
+            <h2>Disponible</h2>
+        </div>
+
+        <div class="card">
+            <small>Origen</small>
+            <h2>Chongos Bajo</h2>
+        </div>
+
+        <div class="card">
+            <small>Destino</small>
+            <h2>Huayucachi</h2>
+        </div>
+
+    </div>
+
+    <div class="content-grid">
+
+        <div class="panel">
+            <h2>📍 Mapa del transporte</h2>
+            <div id="map1" class="map"></div>
+
+            <div class="notice">
+                Mapa de demostración. La ubicación del bus no es GPS real.
+            </div>
+
+            <div class="map-buttons">
+                <button class="action" onclick="irMapa()">
+                    Ver mapa completo
+                </button>
+            </div>
+        </div>
+
+        <div>
+
+            <div class="panel">
+                <h2>🚌 Información del viaje</h2>
+
+                <div class="info">
+                    Ruta:
+                    <strong>Ruta escolar 01</strong>
+                </div>
+
+                <div class="info">
+                    Salida:
+                    <strong>Chongos Bajo</strong>
+                </div>
+
+                <div class="info">
+                    Destino:
+                    <strong>Huayucachi</strong>
+                </div>
+
+                <div class="info">
+                    Servicio:
+                    <span class="tag">Demostración</span>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>⏰ Horario de salida</h2>
+                <h2 style="font-size:30px;color:#0755a5">
+                    6:30 AM
+                </h2>
+                <p>Hora referencial de salida.</p>
+            </div>
+
+        </div>
+    </div>
+
+</section>
+
+<!-- MAPA -->
+
+<section id="mapa" class="section">
+
+    <div class="welcome">
+        <h1>📍 Mapa y recorrido</h1>
+        <p>Ruta de Chongos Bajo a Huayucachi.</p>
+    </div>
+
+    <div class="panel">
+
+        <h2>Recorrido del bus escolar</h2>
+
+        <div id="map2" class="map"></div>
+
+        <div class="map-buttons">
+
+            <button class="action" onclick="centrarMapa()">
+                📍 Ver recorrido completo
+            </button>
+
+            <button class="action" onclick="simularBus()">
+                ▶ Simular recorrido
+            </button>
+
+        </div>
+
+        <p id="estadoMapa" style="margin-top:15px;color:#64748b">
+            Esperando el mapa...
+        </p>
+
+        <div class="notice">
+            La simulación representa un recorrido de ejemplo.
+            Para conocer la ubicación verdadera del bus se necesita
+            conectar un dispositivo GPS.
+        </div>
+
+    </div>
+
+</section>
+
+<!-- CONDUCTOR -->
+
+<section id="conductor" class="section">
+
+    <div class="welcome">
+        <h1>👨‍✈️ Datos del conductor</h1>
+        <p>Información del responsable del transporte escolar.</p>
+    </div>
+
+    <div class="panel">
+
+        <h2>Registro del conductor</h2>
+
+        <div class="info">
+            Nombre:
+            <strong>Conductor de demostración</strong>
+        </div>
+
+        <div class="info">
+            DNI:
+            <strong>No registrado</strong>
+        </div>
+
+        <div class="info">
+            Licencia:
+            <strong>Pendiente de verificar</strong>
+        </div>
+
+        <div class="info">
+            Experiencia:
+            <strong>No registrada</strong>
+        </div>
+
+        <div class="info">
+            Vehículo:
+            <strong>Bus escolar 01</strong>
+        </div>
+
+        <div class="notice">
+            Estos datos son demostrativos. La información real
+            debe ser proporcionada y verificada por el responsable.
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ESTADO DEL BUS -->
+
+<section id="vehiculo" class="section">
+
+    <div class="welcome">
+        <h1>🚌 Estado del bus</h1>
+        <p>Consulta la información del vehículo escolar.</p>
+    </div>
+
+    <div class="panel">
+
+        <h2>Información del vehículo</h2>
+
+        <div class="info">
+            Vehículo:
+            <strong>Bus escolar 01</strong>
+        </div>
+
+        <div class="info">
+            Placa:
+            <strong>Pendiente de registro</strong>
+        </div>
+
+        <div class="info">
+            Capacidad:
+            <strong>Pendiente de registro</strong>
+        </div>
+
+        <div class="info">
+            Revisión técnica:
+            <strong>No verificada</strong>
+        </div>
+
+        <div class="info">
+            Mantenimiento:
+            <strong>Sin información</strong>
+        </div>
+
+        <div class="info">
+            Estado:
+            <span class="tag">Demostración</span>
+        </div>
+
+        <div class="notice">
+            El estado real del vehículo debe actualizarse después
+            de las inspecciones y revisiones correspondientes.
+        </div>
+
+    </div>
+
+</section>
+
+<!-- HORARIOS -->
+
+<section id="horarios" class="section">
+
+    <div class="welcome">
+        <h1>🕒 Paraderos y horarios</h1>
+        <p>Consulta a qué hora está programado el paso del bus.</p>
+    </div>
+
+    <div class="panel">
+
+        <h2>Ruta escolar 01</h2>
+
+        <div class="horario">
+            <strong>6:30 a. m.</strong>
+            <p>📍 Chongos Bajo - Salida</p>
+        </div>
+
+        <div class="horario">
+            <strong>6:40 a. m.</strong>
+            <p>📍 Paradero 2</p>
+        </div>
+
+        <div class="horario">
+            <strong>6:50 a. m.</strong>
+            <p>📍 Paradero 3</p>
+        </div>
+
+        <div class="horario">
+            <strong>7:00 a. m.</strong>
+            <p>📍 Huayucachi - Destino</p>
+        </div>
+
+        <div class="notice">
+            Los horarios son ejemplos y deben reemplazarse
+            por los horarios reales del transporte.
+        </div>
+
+    </div>
+
+    <div class="panel">
+
+        <h2>🔎 Consulta tu paradero</h2>
+
+        <label for="paradero">Selecciona tu paradero:</label>
+
+        <select id="paradero">
+            <option value="6:30 a. m.">Chongos Bajo</option>
+            <option value="6:40 a. m.">Paradero 2</option>
+            <option value="6:50 a. m.">Paradero 3</option>
+            <option value="7:00 a. m.">Huayucachi</option>
+        </select>
+
+        <button class="action" onclick="consultarParadero()">
+            Consultar horario
+        </button>
+
+        <div id="resultadoHorario" style="margin-top:15px"></div>
+
+    </div>
+
+</section>
+
+<!-- REGISTRO -->
+
+<section id="registro" class="section">
+
+    <div class="welcome">
+        <h1>📝 Registro de usuarios</h1>
+        <p>Formulario de demostración para el transporte escolar.</p>
+    </div>
+
+    <div class="panel">
+
+        <h2>Crear registro</h2>
+
+        <form id="formulario">
+
+            <label for="nombre">Nombre completo</label>
+            <input
+                type="text"
+                id="nombre"
+                placeholder="Escribe tu nombre"
+                required
+            >
+
+            <label for="tipo">Tipo de usuario</label>
+
+            <select id="tipo">
+                <option value="Estudiante">Estudiante</option>
+                <option value="Conductor">Conductor</option>
+                <option value="Apoderado">Apoderado</option>
+            </select>
+
+            <label for="correo">Correo electrónico</label>
+
+            <input
+                type="email"
+                id="correo"
+                placeholder="ejemplo@correo.com"
+                required
+            >
+
+            <button type="submit" class="action">
+                Registrarme
+            </button>
+
+        </form>
+
+        <div id="resultadoRegistro" style="margin-top:15px"></div>
+
+        <div class="notice">
+            Este formulario solo muestra una confirmación de prueba.
+            No crea cuentas ni guarda datos en un servidor.
+            No introduzcas información personal real.
+        </div>
+
+    </div>
+
+</section>
+
+<!-- INFORMACIÓN -->
+
+<section id="ayuda" class="section">
+
+    <div class="welcome">
+        <h1>ℹ️ Acerca de WARI BUS</h1>
+        <p>Conoce nuestro proyecto de transporte escolar.</p>
+    </div>
+
+    <div class="panel">
+
+        <h2>¿Qué es WARI BUS?</h2>
+
+        <p style="line-height:1.8">
+            WARI BUS es una propuesta de sistema de transporte escolar
+            que permite a los estudiantes consultar información sobre
+            el recorrido del bus, los horarios de los paraderos,
+            el conductor y el estado del vehículo.
+        </p>
+
+        <br>
+
+        <h2>Objetivo</h2>
+
+        <p style="line-height:1.8">
+            Ayudar a los estudiantes a organizar su tiempo,
+            conocer los horarios de transporte y llegar puntualmente
+            a sus instituciones educativas.
+        </p>
+
+        <br>
+
+        <h2>Ruta principal</h2>
+
+        <p>📍 Chongos Bajo → Huayucachi, Junín - Perú.</p>
+
+    </div>
+
+</section>
+
+</main>
+</div>
+
+<footer>
+    <h3>🚌 WARI BUS</h3>
+    <p>Transporte escolar inteligente</p>
+    <p>Chongos Bajo - Huayucachi | Junín - Perú</p>
+    <p style="margin-top:8px">© 2026 WARI BUS - Proyecto demostrativo</p>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+// =================================
+// CAMBIAR ENTRE SECCIONES
+// =================================
+
+function showSection(id, button) {
+
+    document.querySelectorAll('.section').forEach(section => {
+        section.classList.remove('active');
+    });
+
+    document.getElementById(id).classList.add('active');
+
+    document.querySelectorAll('.sidebar button').forEach(btn => {
+        btn.classList.remove('active');
+    });
+
+    button.classList.add('active');
+
+    setTimeout(() => {
+        if (window.map1) map1.invalidateSize();
+        if (window.map2) map2.invalidateSize();
+    }, 150);
+}
+
+// =================================
+// UBICACIONES DE LA RUTA
+// =================================
+
+// Coordenadas referenciales de las localidades.
+// La ruta vial se solicita al servicio OSRM.
+
+const inicio = [-12.1337, -75.2675];
+const destino = [-12.15447, -75.23932];
+
+let puntosRuta = [inicio, destino];
+let mapas = [];
+let marcadoresBus = [];
+let simulacion = null;
+
+// =================================
+// CREAR MAPAS
+// =================================
+
+function createMap(elementId) {
+
+    const map = L.map(elementId).setView(inicio, 14);
+
+    L.tileLayer(
+        'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+        {
+            attribution: '&copy; OpenStreetMap'
+        }
+    ).addTo(map);
+
+    L.marker(inicio)
+        .addTo(map)
+        .bindPopup('📍 Chongos Bajo - Salida');
+
+    L.marker(destino)
+        .addTo(map)
+        .bindPopup('🏫 Huayucachi - Destino');
+
+    mapas.push(map);
+
+    return map;
+}
+
+window.map1 = createMap('map1');
+window.map2 = createMap('map2');
+
+// =================================
+// CARGAR RECORRIDO VIAL
+// =================================
+
+async function cargarRuta() {
+
+    const url =
+    `https://router.project-osrm.org/route/v1/driving/${inicio[1]},${inicio[0]};${destino[1]},${destino[0]}?overview=full&geometries=geojson`;
+
+    try {
+
+        const respuesta = await fetch(url);
+        const datos = await respuesta.json();
+
+        if (datos.code !== 'Ok') {
+            throw new Error('Ruta no disponible');
+        }
+
+        puntosRuta = datos.routes[0].geometry.coordinates.map(
+            punto => [punto[1], punto[0]]
+        );
+
+        mapas.forEach(map => {
+
+            L.polyline(puntosRuta, {
+                color: '#0755a5',
+                weight: 6,
+                opacity: 0.9
+            }).addTo(map);
+
+            map.fitBounds(puntosRuta, {
+                padding: [25,25]
+            });
+
+        });
+
+        document.getElementById('estadoMapa').innerText =
+        'Recorrido vial cargado. Chongos Bajo → Huayucachi.';
+
+    } catch(error) {
+
+        mapas.forEach(map => {
+
+            L.polyline([inicio, destino], {
+                color: '#0755a5',
+                weight: 5,
+                dashArray: '8,8'
+            }).addTo(map);
+
+            map.fitBounds([inicio, destino]);
+
+        });
+
+        document.getElementById('estadoMapa').innerText =
+        'No se pudo cargar la ruta vial. Se muestra una línea referencial.';
+
+    }
+}
+
+cargarRuta();
+
+// =================================
+// CENTRAR MAPA
+// =================================
+
+function centrarMapa() {
+
+    mapas.forEach(map => {
+        map.fitBounds([inicio, destino], {
+            padding: [25,25]
+        });
+    });
+
+}
+
+// =================================
+// SIMULACIÓN DEL BUS
+// =================================
+
+function simularBus() {
+
+    clearInterval(simulacion);
+
+    marcadoresBus.forEach(m => m.remove());
+    marcadoresBus = [];
+
+    const iconoBus = L.divIcon({
+        html: '<div style="font-size:28px">🚌</div>',
+        className: '',
+        iconSize: [35,35],
+        iconAnchor: [17,17]
+    });
+
+    mapas.forEach(map => {
+
+        const marcador = L.marker(puntosRuta[0], {
+            icon: iconoBus
+        }).addTo(map);
+
+        marcador.bindPopup('🚌 Bus de demostración');
+
+        marcadoresBus.push(marcador);
+
+    });
+
+    let posicion = 0;
+
+    document.getElementById('estadoMapa').innerText =
+    'Simulación iniciada. El bus está recorriendo la ruta.';
+
+    simulacion = setInterval(() => {
+
+        posicion++;
+
+        if (posicion >= puntosRuta.length) {
+
+            clearInterval(simulacion);
+
+            document.getElementById('estadoMapa').innerText =
+            '¡El bus llegó a Huayucachi! Simulación finalizada.';
+
+            marcadoresBus.forEach(m => {
+                m.setPopupContent('🏫 ¡Llegada a Huayucachi!');
+                m.openPopup();
+            });
+
+            return;
+        }
+
+        marcadoresBus.forEach(m => {
+            m.setLatLng(puntosRuta[posicion]);
+        });
+
+    }, 100);
+
+}
+
+// =================================
+// CONSULTAR PARADERO
+// =================================
+
+function consultarParadero() {
+
+    const selector = document.getElementById('paradero');
+
+    const nombre = selector.options[selector.selectedIndex].text;
+
+    const hora = selector.value;
+
+    document.getElementById('resultadoHorario').innerHTML = `
+        <div class="horario">
+            <strong>📍 ${nombre}</strong>
+            <p>🕒 Hora programada: ${hora}</p>
+            <p>Horario referencial de demostración.</p>
+        </div>
+    `;
+
+}
+
+// =================================
+// FORMULARIO DE REGISTRO
+// =================================
+
+document.getElementById('formulario').addEventListener(
+    'submit',
+    function(event) {
+
+        event.preventDefault();
+
+        const nombre = document.getElementById('nombre').value;
+        const tipo = document.getElementById('tipo').value;
+
+        document.getElementById('resultadoRegistro').innerHTML = `
+            <div class="horario">
+                <strong>¡Registro de prueba completado!</strong>
+                <p>Bienvenido/a, ${nombre.replace(/[&<>"']/g, '')}.</p>
+                <p>Tipo de usuario: ${tipo}</p>
+            </div>
+        `;
+
+        this.reset();
+
+    }
+);
+
+// =================================
+// IR AL MAPA
+// =================================
+
+function irMapa() {
+
+    const botones = document.querySelectorAll('.sidebar button');
+
+    showSection('mapa', botones[1]);
+
+    setTimeout(() => {
+        map2.invalidateSize();
+        centrarMapa();
+    }, 200);
+
+}
+
+</script>
+
+</body>
+</html>
